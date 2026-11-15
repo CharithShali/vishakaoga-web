@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { isCommittee } from '../auth/permissions.js';
 import { usePendingCount } from '../hooks/usePendingCount.js';
@@ -7,6 +7,7 @@ import { useUnreadCount } from '../hooks/useUnreadCount.js';
 export default function Layout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const pendingCount = usePendingCount(user);
   const unreadCount = useUnreadCount(user);
 
@@ -55,7 +56,9 @@ export default function Layout() {
                   </svg>
                   {unreadCount > 0 && <span className="bell-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
                 </NavLink>
-                <span className="nav-user">Hi, {user.fullName.split(' ')[0]}</span>
+                <Link to="/account/password" className="nav-user" title="Change password">
+                  Hi, {user.fullName.split(' ')[0]}
+                </Link>
                 <button type="button" className="btn btn-outline-light" onClick={handleLogout}>
                   Log out
                 </button>
@@ -71,7 +74,12 @@ export default function Layout() {
       </header>
 
       <main className="site-main">
-        <Outlet />
+        {/* After a password reset she must choose her own password before anything else. */}
+        {user?.mustChangePassword && location.pathname !== '/account/password' ? (
+          <Navigate to="/account/password" replace />
+        ) : (
+          <Outlet />
+        )}
       </main>
 
       <footer className="site-footer">

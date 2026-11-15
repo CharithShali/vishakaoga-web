@@ -76,7 +76,11 @@ authRouter.post(
     const ok = await bcrypt.compare(req.body.currentPassword, user.passwordHash);
     if (!ok) return res.status(400).json({ error: 'Your current password is wrong.' });
 
+    if (req.body.newPassword === req.body.currentPassword) {
+      return res.status(400).json({ error: 'Choose a new password, not the same one again.' });
+    }
     user.passwordHash = await bcrypt.hash(req.body.newPassword, 12);
+    user.mustChangePassword = false;
     await user.save();
     res.json({ ok: true });
   }

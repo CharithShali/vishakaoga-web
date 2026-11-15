@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import bcrypt from 'bcryptjs';
+import { temporaryPassword } from '../utils/tempPassword.js';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { User } from '../models/User.js';
@@ -155,6 +157,27 @@ usersRouter.post('/:id/restore', requireRole('admin'), async (req, res) => {
   user.removal = { by: null, at: undefined, reason: '' };
   await user.save();
   res.json({ ok: true, name: user.fullName });
+});
+
+// POST /api/users/:id/reset-password  → { password }
+// For a member who forgot her password (the site sends no emails). Makes a
+// temporary password, shown once to the admin to pass on; at her next log in she
+// must choose her own. Her old password stops working straight away.
+usersRouter.post('/:id/reset-password', requireRole('admin'), async (req, res) => {
+  const user = await findMember(req, res);
+  if (!user) return;
+  if (String(user._id) === String(req.user._id)) {
+    return res.status(400).json({ error: 'Change your own password from "Change password" instead.' });
+  }
+  if (!['active', 'pending'].includes(user.status)) {
+    return res.status(400).json({ error: 'Restore the membership first, then reset the password.' });
+  }
+  const password = temporaryPassword();
+  user.passwordHash = await bcrypt.hash(password, 12);
+  user.mustChangePassword = true;
+  user.passwordReset = { by: req.user._id, at: new Date() };
+  await user.save();
+  res.json({ ok: true, password, name: user.fullName, email: user.email, phone: user.phone || '' });
 });
 
 // DELETE /api/users/:id  erase a removed or rejected member completely, photo included.

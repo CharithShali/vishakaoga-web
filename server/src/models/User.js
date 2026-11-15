@@ -31,6 +31,12 @@ const userSchema = new mongoose.Schema(
     // ---- Login ----
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
+    // Set when the main admin resets her password: she must choose her own at next log in.
+    mustChangePassword: { type: Boolean, default: false },
+    passwordReset: {
+      by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+      at: { type: Date, default: null },
+    },
 
     // ---- About her ----
     fullName: { type: String, required: true, trim: true },

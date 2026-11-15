@@ -7,6 +7,7 @@ import { hasRole, roleText } from '../auth/permissions.js';
 import MemberCard from '../components/MemberCard.jsx';
 import { lkr, shortDate } from '../utils/money.js';
 import { longDate } from '../utils/time.js';
+import { whatsappLink, firstNameOf } from '../utils/feeReminder.js';
 
 const THIS_YEAR = new Date().getFullYear();
 const onDate = (d) =>
@@ -234,7 +235,9 @@ function DetailCard({ title, rows, empty = 'Nothing given.' }) {
 // Main admin only: remove (with a reason), restore, or delete permanently.
 function MembershipActions({ member, onDone }) {
   const navigate = useNavigate();
-  const [mode, setMode] = useState(null); // 'remove' | 'delete' | null
+  const [mode, setMode] = useState(null); // 'remove' | 'delete' | 'reset' | null
+  const [reset, setReset] = useState(null); // { password, ... } shown once after a reset
+  const [copied, setCopied] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -261,13 +264,25 @@ function MembershipActions({ member, onDone }) {
   const restore = () =>
     act(() => api(`/users/${member._id}/restore`, { method: 'POST' }), () =>
       onDone(`${member.fullName} is an active member again. Add committee roles again if she needs them.`));
+  const resetPassword = () =>
+    act(async () => {
+      const result = await api(`/users/${member._id}/reset-password`, { method: 'POST' });
+      setReset(result);
+    }, () => setMode(null));
   const destroy = () =>
     act(() => api(`/users/${member._id}`, { method: 'DELETE' }), () => navigate('/committee'));
 
   return (
     <section className="card section danger-zone">
-      <h2>Membership</h2>
+      <h2>Account and membership</h2>
       {error && <p className="alert alert-error" role="alert">{error}</p>}
+
+      {['active', 'pending'].includes(member.status) && (
+        <ResetPassword member={member} reset={reset} busy={busy} confirming={mode === 'reset'}
+          onAsk={() => { setMode('reset'); setReset(null); setCopied(false); }}
+          onCancel={() => setMode(null)} onReset={resetPassword}
+          copied={copied} onCopied={() => setCopied(true)} />
+      )}
 
       {member.status === 'active' && (
         mode === 'remove' ? (
@@ -312,5 +327,60 @@ function MembershipActions({ member, onDone }) {
         )
       )}
     </section>
+  );
+}
+
+// Forgotten password: make a temporary one to pass on (shown once). Main admin only.
+function ResetPassword({ member, reset, busy, confirming, onAsk, onCancel, onReset, copied, onCopied }) {
+  if (reset) {
+    const loginUrl = `${window.location.origin}/login`;
+    const message =
+      `Hi ${firstNameOf(member.fullName)}, your Vishaka OGA password has been reset. ` +
+      `Log in at ${loginUrl} with your email ${reset.email} and this temporary password: ${reset.password} ` +
+      `You will then be asked to choose your own password.`;
+    const wa = whatsappLink(reset.phone, message);
+    return (
+      <div className="reset-result">
+        <p className="strong">Temporary password for {member.fullName}:</p>
+        <p className="temp-password" aria-label="Temporary password">{reset.password}</p>
+        <p className="muted small">
+          It is shown only now. Her old password no longer works. When she logs in with this one,
+          she must choose her own password before anything else.
+        </p>
+        <div className="row-actions">
+          <button type="button" className="btn btn-small"
+            onClick={() => navigator.clipboard?.writeText(reset.password).then(onCopied, () => {})}>
+            {copied ? 'Copied' : 'Copy password'}
+          </button>
+          {wa && (
+            <a className="btn btn-small btn-whatsapp" href={wa} target="_blank" rel="noopener noreferrer">
+              Send on WhatsApp
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  }
+  if (confirming) {
+    return (
+      <div className="inline-confirm wide">
+        <p>
+          Reset {member.fullName}'s password? Her current password stops working, and you get a
+          temporary one to give her.
+        </p>
+        <div className="row-actions">
+          <button type="button" className="btn btn-navy" onClick={onReset} disabled={busy}>
+            {busy ? 'Resetting…' : 'Yes, reset password'}
+          </button>
+          <button type="button" className="btn" onClick={onCancel} disabled={busy}>Cancel</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="row-actions">
+      <button type="button" className="btn btn-navy" onClick={onAsk}>Reset password…</button>
+      <span className="muted small">For a member who forgot her password.</span>
+    </div>
   );
 }

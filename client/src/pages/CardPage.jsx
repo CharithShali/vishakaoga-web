@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import MemberCard from '../components/MemberCard.jsx';
 import { drawCardPng } from '../utils/cardImage.js';
@@ -97,6 +98,7 @@ export default function CardPage() {
             "Save card" downloads the card as a picture you can keep in your photos.
             The QR code holds only your member number.
           </p>
+          <p className="small"><Link to="/account/password">Change my password</Link></p>
           {!member.memberNo && (
             <p className="alert">
               This account has no member number yet. Members get one when their registration

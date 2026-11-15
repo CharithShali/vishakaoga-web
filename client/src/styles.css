@@ -719,3 +719,11 @@ section > .row-card + .row-card { margin-top: 14px; }
 .hero-tagline { font-family: var(--serif); font-size: 24px; color: var(--gold-soft); margin: 4px 0 14px; }
 .hero .hero-lead + .hero-lead { margin-top: -6px; }
 @media (max-width: 640px) { .hero-tagline { font-size: 20px; } }
+
+/* Password reset result on the member page */
+.reset-result { border: 1px solid var(--gold); background: var(--ivory); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+.reset-result p { margin: 0 0 8px; }
+.temp-password { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 26px; letter-spacing: 0.06em; color: var(--navy); user-select: all; }
+.danger-zone > .row-actions + .row-actions, .danger-zone > .reset-result + .row-actions, .danger-zone > .inline-confirm + .row-actions { margin-top: 14px; }
+a.nav-user { text-decoration: none; }
+a.nav-user:hover { text-decoration: underline; }

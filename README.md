@@ -97,12 +97,13 @@ server/
 | GET | `/api/branches` | Anyone |
 | POST | `/api/auth/login` · `/api/auth/logout` | Anyone |
 | GET | `/api/auth/me` | Anyone (returns `user: null` when logged out) |
-| POST | `/api/auth/change-password` | Logged-in members |
+| POST | `/api/auth/change-password` (page: `/account/password`, also linked from "Hi, name" and My card) | Logged-in members |
 | GET | `/api/users?branch=&status=&q=&role=` (q: name, member no., email or batch year; role: `committee:any`, `committee:<role>`, `school:<role>`) | Secretary / coordinator (own branch only) / admin |
 | GET | `/api/users/:id/details` (details, payment history, events attended, fee reminders) | Secretary / treasurer (own branch only) / admin |
 | PUT | `/api/users/:id/roles` | Main admin |
 | POST | `/api/users/:id/remove` `{ reason }` · `/api/users/:id/restore` | Main admin |
 | DELETE | `/api/users/:id` (only removed or rejected members; photo deleted too) | Main admin |
+| POST | `/api/users/:id/reset-password` → `{ password }` (temporary; she must choose her own at next log in) | Main admin |
 | POST | `/api/registrations` | Anyone (multipart: `data` JSON + `photo`) |
 | GET | `/api/registrations?branch=` | Coordinator (own branch) / secretary / admin |
 | POST | `/api/registrations/:id/approve` · `/reject` | Coordinator or secretary of that branch / admin |

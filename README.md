@@ -179,6 +179,24 @@ server/
 - `npm run seed:demo` adds an event helper (`helper@demo.lk`), member numbers for the demo
   members, and three demo events, one of them happening now for testing the scanner.
 
+## Registration and My profile
+
+- **Registration is short:** branch, full name, batch (year she left school), mobile, email, photo
+  and password. That's all the coordinator needs to approve her and make her card.
+- **My profile** (`/profile`, opened from "Hi, name" in the header or from My card): she adds and
+  updates the rest (name at school, where she lives, address, work, year joined, last class, house,
+  admission number, roles, sports, achievements) and can change her card photo.
+- A **"Your profile is 38% complete"** bar (on My profile, My card and the home page) counts 8
+  things: basics, photo, where she lives, address, profession, year joined, last class and house.
+  Roles, sports and achievements are extras and don't count against her.
+- Email, branch and batch can't be changed by her: they are her login and part of her member
+  number. The committee changes those.
+
+| Method | Path | Who |
+| --- | --- | --- |
+| GET · PUT | `/api/members/me` | Logged-in members (their own profile) |
+| PUT | `/api/members/me/photo` (multipart `photo`) | Logged-in members |
+
 ## How registration works
 
 1. She fills in the form at `/register`, crops her photo in the browser (5:6), and sets her password.

@@ -56,7 +56,7 @@ export default function Layout() {
                   </svg>
                   {unreadCount > 0 && <span className="bell-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
                 </NavLink>
-                <Link to="/account/password" className="nav-user" title="Change password">
+                <Link to="/profile" className="nav-user" title="My profile">
                   Hi, {user.fullName.split(' ')[0]}
                 </Link>
                 <button type="button" className="btn btn-outline-light" onClick={handleLogout}>

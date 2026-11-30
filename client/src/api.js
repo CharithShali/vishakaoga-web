@@ -24,9 +24,9 @@ export async function api(path, { method = 'GET', body } = {}) {
 }
 
 // For forms with a file (e.g. registration with a photo).
-export async function apiForm(path, formData) {
+export async function apiForm(path, formData, method = 'POST') {
   const res = await fetch(`/api${path}`, {
-    method: 'POST',
+    method,
     credentials: 'same-origin',
     body: formData, // the browser sets the multipart Content-Type itself
   });

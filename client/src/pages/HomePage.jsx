@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import PostCard from '../components/PostCard.jsx';
+import ProfileProgress from '../components/ProfileProgress.jsx';
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -10,6 +11,7 @@ export default function HomePage() {
   const [posts, setPosts] = useState(null);
   const [wall, setWall] = useState(null);
   const [error, setError] = useState('');
+  const [me, setMe] = useState(null); // her profile, for the "complete your profile" bar
 
   useEffect(() => {
     api('/branches')
@@ -17,6 +19,14 @@ export default function HomePage() {
       .catch((err) => setError(err.message));
     api('/batches').then(setWall).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setMe(null);
+      return;
+    }
+    api('/members/me').then((d) => setMe(d.member)).catch(() => setMe(null));
+  }, [user]);
 
   useEffect(() => {
     api('/posts?limit=3&published=1')
@@ -55,6 +65,12 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {me && (
+        <div className="container page-section">
+          <ProfileProgress member={me} compact />
+        </div>
+      )}
 
       {posts && posts.length > 0 && (
         <section className="container page-section">

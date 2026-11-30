@@ -4,27 +4,14 @@ import { api, apiForm } from '../api.js';
 import { useAuth } from '../auth/AuthContext.jsx';
 import MemberCard from '../components/MemberCard.jsx';
 import PhotoCropper from '../components/PhotoCropper.jsx';
-import { PROFESSION_CATEGORIES, SCHOOL_ROLES } from '../options.js';
 
+// Only the essentials. Everything else is added after approval on "My profile".
 const EMPTY = {
   branch: '',
-  otherBranchOn: false,
-  otherBranch: { branch: '', years: '' },
   fullName: '',
-  nameAtSchool: '',
   email: '',
   phone: '',
-  currentCity: '',
-  address: '',
-  profession: { category: '', title: '', workplace: '', showToMembers: false },
-  yearJoined: '',
   batchYear: '',
-  lastClass: '',
-  house: '',
-  admissionNo: '',
-  schoolRoles: [],
-  sports: '',
-  otherAchievements: '',
   password: '',
   confirmPassword: '',
   consent: false,
@@ -55,18 +42,6 @@ export default function RegisterPage() {
     const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
   };
-  const professionField = (key) => (e) => {
-    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    setForm((f) => ({ ...f, profession: { ...f.profession, [key]: value } }));
-  };
-  const toggleRole = (role) =>
-    setForm((f) => ({
-      ...f,
-      schoolRoles: f.schoolRoles.includes(role)
-        ? f.schoolRoles.filter((r) => r !== role)
-        : [...f.schoolRoles, role],
-    }));
-
   function check() {
     if (!form.branch) return 'Choose your OGA branch.';
     if (!photoBlob) return 'Add a photo for your membership card.';
@@ -86,13 +61,8 @@ export default function RegisterPage() {
     setError('');
     setBusy(true);
 
-    const { otherBranchOn, confirmPassword, ...rest } = form;
-    const data = {
-      ...rest,
-      otherBranch: otherBranchOn ? form.otherBranch : { branch: '', years: '' },
-      batchYear: Number(form.batchYear),
-      yearJoined: form.yearJoined ? Number(form.yearJoined) : '',
-    };
+    const { confirmPassword: _confirm, ...rest } = form;
+    const data = { ...rest, batchYear: Number(form.batchYear) };
 
     const body = new FormData();
     body.append('data', JSON.stringify(data));
@@ -135,7 +105,10 @@ export default function RegisterPage() {
       <form className="register-form" onSubmit={handleSubmit} noValidate>
         <div>
           <h1>Join the association</h1>
-          <p className="muted">Takes about three minutes. Fields marked * are required.</p>
+          <p className="muted">
+            Takes about a minute. After you're approved, add the rest (school years, house, work)
+            on <strong>My profile</strong>.
+          </p>
         </div>
 
         {/* ---- Branch ---- */}
@@ -166,9 +139,9 @@ export default function RegisterPage() {
               <input type="text" autoComplete="name" value={form.fullName} onChange={field('fullName')} required />
             </label>
             <label className="field">
-              Name at school (if different)
-              <input type="text" placeholder="So batchmates can find you" value={form.nameAtSchool}
-                onChange={field('nameAtSchool')} />
+              Batch (the year you left school) *
+              <input type="number" inputMode="numeric" placeholder="YYYY" value={form.batchYear}
+                onChange={field('batchYear')} required />
             </label>
             <label className="field">
               Mobile number *
@@ -178,43 +151,6 @@ export default function RegisterPage() {
             <label className="field">
               Email *
               <input type="email" autoComplete="email" value={form.email} onChange={field('email')} required />
-            </label>
-            <label className="field">
-              Current city / country
-              <input type="text" placeholder="e.g. Kandy, or Melbourne" value={form.currentCity}
-                onChange={field('currentCity')} />
-            </label>
-          </div>
-          <label className="field">
-            Address
-            <textarea rows="2" value={form.address} onChange={field('address')} />
-          </label>
-
-          <div className="subpanel">
-            <span className="subpanel-title">Current occupation / profession</span>
-            <div className="grid-fields">
-              <label className="field">
-                Field *
-                <select value={form.profession.category} onChange={professionField('category')} required>
-                  <option value="">Choose your field</option>
-                  {PROFESSION_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </label>
-              <label className="field">
-                Job title
-                <input type="text" placeholder="e.g. Consultant paediatrician" value={form.profession.title}
-                  onChange={professionField('title')} />
-              </label>
-              <label className="field">
-                Workplace / organisation
-                <input type="text" placeholder="Optional" value={form.profession.workplace}
-                  onChange={professionField('workplace')} />
-              </label>
-            </div>
-            <label className="check">
-              <input type="checkbox" checked={form.profession.showToMembers}
-                onChange={professionField('showToMembers')} />
-              Let other members see my profession (the committee can always see it)
             </label>
           </div>
         </fieldset>
@@ -241,67 +177,6 @@ export default function RegisterPage() {
           )}
         </fieldset>
 
-        {/* ---- School years ---- */}
-        <fieldset className="card fieldset">
-          <legend>Your school years</legend>
-          <div className="grid-fields">
-            <label className="field">
-              Year joined school
-              <input type="number" inputMode="numeric" placeholder="YYYY" value={form.yearJoined}
-                onChange={field('yearJoined')} />
-            </label>
-            <label className="field">
-              Batch (year left) *
-              <input type="number" inputMode="numeric" placeholder="YYYY" value={form.batchYear}
-                onChange={field('batchYear')} required />
-            </label>
-            <label className="field">
-              Last class *
-              <input type="text" placeholder="e.g. 13 A, or A/L Bio" value={form.lastClass}
-                onChange={field('lastClass')} required />
-            </label>
-            <label className="field">
-              House
-              {branch?.houses?.length ? (
-                <select value={form.house} onChange={field('house')}>
-                  <option value="">Choose your house</option>
-                  {branch.houses.map((h) => <option key={h}>{h}</option>)}
-                </select>
-              ) : (
-                <input type="text" value={form.house} onChange={field('house')} />
-              )}
-            </label>
-            <label className="field">
-              Admission number
-              <input type="text" placeholder="If you remember it" value={form.admissionNo}
-                onChange={field('admissionNo')} />
-            </label>
-          </div>
-
-          <span className="subpanel-title">Roles you held at school</span>
-          <div className="role-checks">
-            {SCHOOL_ROLES.map((role) => (
-              <label key={role} className="role-check">
-                <input type="checkbox" checked={form.schoolRoles.includes(role)}
-                  onChange={() => toggleRole(role)} />
-                {role}
-              </label>
-            ))}
-          </div>
-          <div className="grid-fields">
-            <label className="field">
-              Sports you played or captained
-              <input type="text" placeholder="e.g. Netball (captain), Athletics" value={form.sports}
-                onChange={field('sports')} />
-            </label>
-            <label className="field">
-              Other roles or achievements
-              <input type="text" placeholder="Anything we missed" value={form.otherAchievements}
-                onChange={field('otherAchievements')} />
-            </label>
-          </div>
-        </fieldset>
-
         {/* ---- Login ---- */}
         <fieldset className="card fieldset">
           <legend>Your login</legend>
@@ -324,8 +199,8 @@ export default function RegisterPage() {
 
         <label className="check">
           <input type="checkbox" checked={form.consent} onChange={field('consent')} />
-          I agree that my name, branch, batch, class, school roles and photo are shown to other
-          members. My phone, email and address are seen only by the committee.
+          I agree that my name, branch, batch and photo (and any school details I add to my profile
+          later) are shown to other members. My phone, email and address are seen only by the committee.
         </label>
 
         {error && <p className="alert alert-error" role="alert">{error}</p>}
@@ -344,8 +219,6 @@ export default function RegisterPage() {
           name={form.fullName}
           branchName={branch?.name}
           batchYear={form.batchYear}
-          lastClass={form.lastClass}
-          schoolRoles={form.schoolRoles}
           photoUrl={photoPreview}
           status="Waiting for approval"
         />
@@ -354,7 +227,8 @@ export default function RegisterPage() {
           <ol>
             <li>The {branch ? branch.name : 'branch'} committee checks your details, usually within a few days.</li>
             <li>Once approved, log in with your email and password.</li>
-            <li>Your card gets its member number and QR code. Show it at events in any city.</li>
+            <li>Add your school years, house and work on <strong>My profile</strong>, so batchmates can find you.</li>
+            <li>Your card gets its member number and QR code. Show it at events in any branch.</li>
           </ol>
         </div>
       </aside>

@@ -22,6 +22,7 @@ import HistoryPage from './pages/HistoryPage.jsx';
 import HistoryEditPage from './pages/HistoryEditPage.jsx';
 import BatchWallPage from './pages/BatchWallPage.jsx';
 import ChangePasswordPage from './pages/ChangePasswordPage.jsx';
+import ProfilePage from './pages/ProfilePage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import { ROLES, MANAGE_EVENT_ROLES, CHECKIN_ROLES, POST_ROLES } from './auth/permissions.js';
 
@@ -150,6 +151,14 @@ export default function App() {
           }
         />
         <Route path="batches" element={<BatchWallPage />} />
+        <Route
+          path="profile"
+          element={
+            <RequireRole>
+              <ProfilePage />
+            </RequireRole>
+          }
+        />
         <Route
           path="account/password"
           element={

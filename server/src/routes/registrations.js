@@ -11,7 +11,13 @@ import { validate } from '../middleware/validate.js';
 import { hasRole } from '../utils/permissions.js';
 import { scopedBranchFilter } from '../utils/branchFilter.js';
 import { formatMemberNo } from '../utils/memberNo.js';
-import { PROFESSION_CATEGORIES, SCHOOL_ROLES, FIRST_BATCH_YEAR } from '../utils/options.js';
+import {
+  text,
+  yearSchema,
+  phoneSchema,
+  fullNameSchema,
+  optionalProfileFields,
+} from '../utils/profileSchema.js';
 import {
   prepareCardPhoto,
   uploadCardPhoto,
@@ -39,15 +45,9 @@ const upload = multer({
   },
 });
 
-const thisYear = new Date().getFullYear();
-const text = (max) => z.string().trim().max(max).optional().default('');
+// Registration asks only for the essentials. Everything else is added later on
+// "My profile" (the same fields are accepted here if sent).
 const branchId = z.string().regex(OBJECT_ID, 'Choose your branch');
-const year = z.coerce
-  .number({ invalid_type_error: 'Enter a year like 2004' })
-  .int()
-  .min(FIRST_BATCH_YEAR, `Enter a year from ${FIRST_BATCH_YEAR}`)
-  .max(thisYear + 1, 'That year is in the future');
-const optionalYear = z.preprocess((v) => (v === '' || v == null ? undefined : v), year.optional());
 
 const registrationSchema = z
   .object({
@@ -59,29 +59,12 @@ const registrationSchema = z
       })
       .optional()
       .default({}),
-    fullName: z.string().trim().min(2, 'Enter your full name').max(120),
-    nameAtSchool: text(120),
+    fullName: fullNameSchema,
     email: z.string().trim().toLowerCase().email('Enter a valid email address'),
-    phone: z.string().trim().regex(/^\+?[0-9 ()-]{9,20}$/, 'Enter a valid phone number'),
+    phone: phoneSchema,
     password: z.string().min(8, 'Use at least 8 characters for your password').max(200),
-    currentCity: text(100),
-    address: text(300),
-    profession: z.object({
-      category: z.enum(PROFESSION_CATEGORIES, {
-        errorMap: () => ({ message: 'Choose the field you work in' }),
-      }),
-      title: text(120),
-      workplace: text(160),
-      showToMembers: z.boolean().optional().default(false),
-    }),
-    yearJoined: optionalYear,
-    batchYear: year,
-    lastClass: z.string().trim().min(1, 'Enter your last class').max(40),
-    house: text(60),
-    admissionNo: text(40),
-    schoolRoles: z.array(z.enum(SCHOOL_ROLES)).optional().default([]),
-    sports: text(200),
-    otherAchievements: text(300),
+    batchYear: yearSchema,
+    ...optionalProfileFields,
     consent: z.literal(true, {
       errorMap: () => ({ message: 'Please agree to share your name, branch and batch with members' }),
     }),

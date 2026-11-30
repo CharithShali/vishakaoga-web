@@ -48,7 +48,7 @@ export default function ChangePasswordPage() {
 
   return (
     <div className="container page narrow">
-      {!forced && <p><Link to="/card">← My card</Link></p>}
+      {!forced && <p><Link to="/profile">← My profile</Link></p>}
       <h1>{forced ? 'Choose a new password' : 'Change password'}</h1>
       {forced && (
         <p className="alert">
